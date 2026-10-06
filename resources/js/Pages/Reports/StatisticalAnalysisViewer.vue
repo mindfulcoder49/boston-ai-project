@@ -8,6 +8,7 @@ import { ensureGeoJsonBoundaries, getGeoJsonBoundary } from '@/Utils/h3Boundarie
 const { getName } = useH3Names();
 import 'leaflet/dist/leaflet.css';
 import * as L from 'leaflet';
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from '../../Utils/mapTiles.js';
 
 // Fix for default icon path issues with Vite/Leaflet
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
@@ -180,8 +181,8 @@ async function initializeMapsForGroup(secGroup) {
     const anomalyContainer = document.getElementById(anomalyContainerId);
     if (anomalyContainer && !mapAnomaliesInstances[secGroup] && (detail.anomaly_cells?.length ?? 0) > 0) {
         const map = L.map(anomalyContainer).setView([42.3601, -71.0589], 12);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        L.tileLayer(MAP_TILE_URL, {
+            attribution: MAP_TILE_ATTRIBUTION,
         }).addTo(map);
         mapAnomaliesInstances[secGroup] = map;
         await updateAnomaliesMap(secGroup);
@@ -194,8 +195,8 @@ async function initializeMapsForGroup(secGroup) {
 
         if (trendContainer && !mapTrendsInstances[secGroup][window] && cells.length > 0) {
             const map = L.map(trendContainer).setView([42.3601, -71.0589], 12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            L.tileLayer(MAP_TILE_URL, {
+                attribution: MAP_TILE_ATTRIBUTION,
             }).addTo(map);
             mapTrendsInstances[secGroup][window] = map;
             await updateTrendsMap(secGroup, window);

@@ -4,6 +4,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import 'leaflet/dist/leaflet.css';
 import * as L from 'leaflet';
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from '../../Utils/mapTiles.js';
 import * as h3 from 'h3-js';
 
 const page = usePage();
@@ -149,10 +150,10 @@ onMounted(() => {
         const center   = latlngs.reduce((acc, [lat, lng]) => [acc[0] + lat / latlngs.length, acc[1] + lng / latlngs.length], [0, 0]);
 
         const fallback = CITY_CENTERS[props.city] ?? { lat: 42.3601, lng: -71.0589, zoom: 14 };
-        miniMap = L.map(miniMapRef.value, { zoomControl: false, attributionControl: false })
+        miniMap = L.map(miniMapRef.value, { zoomControl: false })
             .setView(center[0] ? center : [fallback.lat, fallback.lng], fallback.zoom);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(miniMap);
+        L.tileLayer(MAP_TILE_URL, { attribution: MAP_TILE_ATTRIBUTION, maxZoom: 19 }).addTo(miniMap);
         L.polygon(latlngs, { color: '#4f46e5', fillColor: '#818cf8', fillOpacity: 0.5, weight: 2 }).addTo(miniMap);
     } catch (_) { /* invalid h3 */ }
 });

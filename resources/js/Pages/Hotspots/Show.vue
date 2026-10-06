@@ -7,6 +7,7 @@ import GoogleAddressSearch from '@/Components/GoogleAddressSearch.vue';
 import { useH3Names } from '@/composables/useH3Names';
 import 'leaflet/dist/leaflet.css';
 import * as L from 'leaflet';
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from '../../Utils/mapTiles.js';
 import * as h3 from 'h3-js';
 
 import markerIcon   from 'leaflet/dist/images/marker-icon.png';
@@ -112,8 +113,8 @@ const initMap = () => {
     if (!el) return;
     if (mapInstance) { mapInstance.remove(); mapInstance = null; }
     mapInstance = L.map(el).setView(props.cityCenter, 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
     }).addTo(mapInstance);
 };
 

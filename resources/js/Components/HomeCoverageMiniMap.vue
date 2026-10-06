@@ -1,11 +1,16 @@
 <template>
-  <div ref="mapElement" class="coverage-mini-map"></div>
+  <div ref="mapElement" class="coverage-mini-map">
+    <span class="coverage-mini-map-attribution" title="Map tiles by OpenStreetMap contributors">
+      © OpenStreetMap contributors
+    </span>
+  </div>
 </template>
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from '../Utils/mapTiles.js';
 
 const props = defineProps({
   city: {
@@ -111,9 +116,9 @@ onMounted(() => {
     zoomControl: false,
   });
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  L.tileLayer(MAP_TILE_URL, {
+    attribution: MAP_TILE_ATTRIBUTION,
     maxZoom: 19,
-    subdomains: 'abcd',
   }).addTo(mapInstance);
 
   updateMap();
@@ -139,6 +144,22 @@ onBeforeUnmount(() => {
 .coverage-mini-map {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+
+.coverage-mini-map-attribution {
+  position: absolute;
+  top: 5.1rem;
+  right: 0.6rem;
+  z-index: 1100;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.88);
+  color: #334155;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   pointer-events: none;
 }
 
