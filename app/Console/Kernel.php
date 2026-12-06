@@ -48,7 +48,7 @@ class Kernel extends ConsoleKernel
                         'data_retention.automation.batch_size',
                         config('data_retention.database_apply_batch_size', 1000)
                     ),
-                    '--force' => true,
+                    '--force', // flag without a value; '--force' => true compiles to --force='1' and is rejected
                 ])
                     ->weeklyOn(
                         (int) config('data_retention.automation.day_of_week', 0),
