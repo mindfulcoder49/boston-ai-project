@@ -83,6 +83,9 @@ class TrendsController extends Controller
         $snapshots = AnalysisReportSnapshot::query()
             ->where('artifact_name', 'stage4_h3_anomaly.json')
             ->select(['job_id', 'artifact_name', 's3_last_modified', 'pulled_at', 'updated_at'])
+            // Pull only the small "parameters" block out of the (up to ~1 MB) payload in SQL,
+            // so the listing never has to hydrate full payloads (that exhausted PHP memory).
+            ->selectRaw("JSON_EXTRACT(payload, '$.parameters') as parameters_json")
             ->get()
             ->keyBy('job_id');
         $stage4JobIds = $snapshots->isNotEmpty()
@@ -202,12 +205,16 @@ class TrendsController extends Controller
     private function extractMetaFromFile(string $jobId, ?AnalysisReportSnapshot $snapshot = null): ?array
     {
         try {
-            $data = $snapshot?->payload ?? AnalysisReportSnapshot::resolve($jobId, 'stage4_h3_anomaly.json');
-            if (!$data) {
-                return null;
+            if ($snapshot) {
+                // Snapshot rows are loaded without payload; use the extracted parameters only.
+                $params = json_decode($snapshot->getAttribute('parameters_json') ?? '', true) ?: [];
+            } else {
+                $data = AnalysisReportSnapshot::resolve($jobId, 'stage4_h3_anomaly.json');
+                if (!$data) {
+                    return null;
+                }
+                $params = $data['parameters'] ?? [];
             }
-
-            $params = $data['parameters'] ?? [];
 
             // Phase 1+ jobs have model_class embedded in parameters
             $modelClass = $params['model_class'] ?? null;

@@ -336,6 +336,10 @@ Route::get('/terms-of-use', function () {
     return Inertia::render('Legal/TermsOfUse');
 })->name('terms.of.use');
 
+// Convenience aliases for commonly guessed URLs.
+Route::redirect('/terms', '/terms-of-use', 301);
+Route::redirect('/pricing', '/subscription', 301);
+
 Route::get('/about-us', function () {
     return Inertia::render('Company/AboutUs');
 })->name('about.us');
