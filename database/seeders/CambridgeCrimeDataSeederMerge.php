@@ -214,6 +214,11 @@ class CambridgeCrimeDataSeederMerge extends Seeder
 
     private function insertOrUpdateBatch(array $dataBatch): void
     {
+        // Skip rows the retention rule would delete right after this seeder (keeps DB under the size cap).
+        $dataBatch = \App\Support\RetentionWindow::filter('cambridge-crime-reports', $dataBatch);
+        if (empty($dataBatch)) {
+            return;
+        }
         $validBatch = array_filter($dataBatch, fn($item) => !empty($item['file_number_external']));
         if (empty($validBatch)) {
             return;

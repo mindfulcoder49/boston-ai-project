@@ -151,6 +151,11 @@ class BuildingPermitsSeeder extends Seeder
 
     private function insertOrUpdateBatch(array $dataBatch): void
     {
+        // Skip rows the retention rule would delete right after this seeder (keeps DB under the size cap).
+        $dataBatch = \App\Support\RetentionWindow::filter('building-permits', $dataBatch);
+        if (empty($dataBatch)) {
+            return;
+        }
         DB::table((new BuildingPermit)->getTable())->upsert($dataBatch, ['permitnumber'], [
             'worktype', 'permittypedescr', 'description', 'comments', 'applicant', 
             'declared_valuation', 'total_fees', 'issued_date', 'expiration_date', 

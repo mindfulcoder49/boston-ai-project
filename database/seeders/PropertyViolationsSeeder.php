@@ -137,6 +137,11 @@ class PropertyViolationsSeeder extends Seeder
 
     private function insertOrUpdateBatch(array $dataBatch): void
     {
+        // Skip rows the retention rule would delete right after this seeder (keeps DB under the size cap).
+        $dataBatch = \App\Support\RetentionWindow::filter('property-violations', $dataBatch);
+        if (empty($dataBatch)) {
+            return;
+        }
         DB::table((new PropertyViolation)->getTable())->upsert($dataBatch, ['case_no'], [
             'ap_case_defn_key', 'status_dttm', 'status', 'code', 'value', 'description',
             'violation_stno', 'violation_sthigh', 'violation_street', 'violation_suffix',

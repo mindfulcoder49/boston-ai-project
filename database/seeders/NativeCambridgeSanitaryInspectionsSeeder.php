@@ -155,6 +155,11 @@ class NativeCambridgeSanitaryInspectionsSeeder extends Seeder
 
     private function insertBatch(array $dataBatch): void
     {
+        // Skip rows the retention rule would delete right after this seeder (keeps DB under the size cap).
+        $dataBatch = \App\Support\RetentionWindow::filter('cambridge-sanitary-inspections', $dataBatch);
+        if (empty($dataBatch)) {
+            return;
+        }
         if (empty($dataBatch)) {
             return;
         }

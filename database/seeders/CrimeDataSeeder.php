@@ -301,6 +301,11 @@ class CrimeDataSeeder extends Seeder
 
     private function insertOrUpdateBatch(array $dataBatch): void
     {
+        // Skip rows the retention rule would delete right after this seeder (keeps DB under the size cap).
+        $dataBatch = \App\Support\RetentionWindow::filter('crime-data', $dataBatch);
+        if (empty($dataBatch)) {
+            return;
+        }
         DB::table((new CrimeData)->getTable())->upsert($dataBatch, ['incident_number'], [
             'offense_code',
             'offense_code_group',
