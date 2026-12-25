@@ -87,6 +87,42 @@ class BackendHealthAlertEvaluator
             );
         }
 
+        // Capacity breach evidence from the latest run's logs (post-run DB size hides the in-run peak).
+        try {
+            $evidence = (new PipelineBreachEvidence())->latest();
+            $runId = $evidence['run_dir'] ?? 'unknown';
+
+            if ($evidence['sql_write_error_logs'] > 0) {
+                $alerts[] = $this->makeAlert(
+                    'critical',
+                    'run-sql-write-errors:' . $runId,
+                    'Pipeline logged database write/capacity errors',
+                    "Run {$runId} logged SQL errors consistent with the database size limit or revoked privileges."
+                );
+            }
+
+            if ($evidence['mb_pruned'] > 100) {
+                $alerts[] = $this->makeAlert(
+                    'critical',
+                    'seeders-readding-old-rows:' . $runId,
+                    'Seeders are re-adding out-of-retention rows',
+                    "Retention pruned {$evidence['mb_pruned']} MB right after seeding in run {$runId}; seeders should skip these rows. The database may have crossed its cap in-run."
+                );
+            }
+
+            $size = (new PipelineBreachEvidence())->databaseSizeMb();
+            if ($evidence['largest_prune_mb'] > 0 && $size + $evidence['largest_prune_mb'] >= PipelineBreachEvidence::CAP_MB) {
+                $alerts[] = $this->makeAlert(
+                    'critical',
+                    'run-likely-breached-cap:' . $runId,
+                    'Latest run likely crossed the database size cap',
+                    "Size {$size} MB plus the largest in-run re-add {$evidence['largest_prune_mb']} MB reaches the " . PipelineBreachEvidence::CAP_MB . ' MB cap.'
+                );
+            }
+        } catch (\Throwable $e) {
+            // Evidence is best-effort; never let it break health evaluation.
+        }
+
         usort($alerts, fn (array $a, array $b) => $this->severityScore($b['severity']) <=> $this->severityScore($a['severity']));
 
         return array_values($alerts);
