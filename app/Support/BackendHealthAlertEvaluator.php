@@ -123,6 +123,29 @@ class BackendHealthAlertEvaluator
             // Evidence is best-effort; never let it break health evaluation.
         }
 
+        // Every configured MySQL database/user: write privilege and size vs the hosting cap.
+        try {
+            foreach ((new PipelineBreachEvidence())->allDatabaseStatus() as $db) {
+                if (!$db['can_write']) {
+                    $alerts[] = $this->makeAlert(
+                        'critical',
+                        'db-write-revoked:' . $db['database'],
+                        'Database user cannot write',
+                        "{$db['database']} ({$db['connection']}) has no INSERT/UPDATE privilege; size is {$db['size_mb']} MB."
+                    );
+                } elseif ($db['size_mb'] >= 2600) {
+                    $alerts[] = $this->makeAlert(
+                        'warning',
+                        'db-near-cap:' . $db['database'],
+                        'Database is near the hosting size cap',
+                        "{$db['database']} ({$db['connection']}) is {$db['size_mb']} MB; Hostinger revokes writes at about 3 GB."
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            // best-effort
+        }
+
         usort($alerts, fn (array $a, array $b) => $this->severityScore($b['severity']) <=> $this->severityScore($a['severity']));
 
         return array_values($alerts);

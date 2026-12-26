@@ -63,4 +63,31 @@ class PipelineBreachEvidence
     {
         return (int) (DB::selectOne('SELECT ROUND(SUM(data_length+index_length)/1024/1024) AS size_mb FROM information_schema.tables WHERE table_schema=database()')->size_mb ?? 0);
     }
+
+    /** @return array<int,array{connection:string,database:string,size_mb:int,can_write:bool}> one row per distinct MySQL database */
+    public function allDatabaseStatus(): array
+    {
+        $out = [];
+        foreach ((array) config('database.connections', []) as $name => $cfg) {
+            $db = $cfg['database'] ?? null;
+            if (($cfg['driver'] ?? null) !== 'mysql' || !$db || isset($out[$db])) {
+                continue;
+            }
+            try {
+                $conn = DB::connection($name);
+                $size = (int) ($conn->selectOne('SELECT ROUND(SUM(data_length+index_length)/1024/1024) AS s FROM information_schema.tables WHERE table_schema=?', [$db])->s ?? 0);
+                $grants = collect($conn->select('SHOW GRANTS'))->map(fn ($r) => implode(' ', (array) $r))->implode(' ');
+                $out[$db] = [
+                    'connection' => (string) $name,
+                    'database' => $db,
+                    'size_mb' => $size,
+                    'can_write' => (bool) preg_match('/ALL PRIVILEGES|INSERT/i', $grants),
+                ];
+            } catch (\Throwable $e) {
+                // unreachable connection: skip
+            }
+        }
+
+        return array_values($out);
+    }
 }

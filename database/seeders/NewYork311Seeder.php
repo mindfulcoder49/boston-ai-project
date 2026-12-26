@@ -230,6 +230,12 @@ class NewYork311Seeder extends Seeder
         } catch (\Exception $e) {
             Log::error("Error upserting data to {$connection}.{$tableName}: " . $e->getMessage(), ['exception' => $e]);
             $this->command->error("Error upserting data to {$connection}.{$tableName}. See log for details.");
+
+            // A write denial (1142) or capacity error (1114 table full, 1021 disk full) means the
+            // database hit its hosting cap. Fail the step instead of reporting success.
+            if (preg_match('/\b(1142|1114|1021|1044)\b|command denied|is full|disk full/i', $e->getMessage())) {
+                throw new \RuntimeException("Database write denied or full on {$connection}.{$tableName}: " . $e->getMessage(), 0, $e);
+            }
         }
     }
 

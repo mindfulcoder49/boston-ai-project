@@ -250,7 +250,8 @@ return [
         [
             'slug' => 'new-york-311-historical-hostinger-copy',
             'name' => 'New York 311 Historical Hostinger Copy',
-            'group' => 'new_york_source_tables',
+            // Own group so the weekly job on new_york_source_tables never prunes this historical copy.
+            'group' => 'new_york_historical_copy',
             'connection' => 'new_york_311_db',
             'table' => 'new_york_311s',
             'date_field' => 'created_date',

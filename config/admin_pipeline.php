@@ -231,6 +231,7 @@ return [
                 'option_description' => 'Comma-separated list of New York seeder classes to run',
                 'items' => [
                     ['name' => 'NewYork311Seeder', 'command' => 'db:seed', 'params' => ['--class' => 'NewYork311Seeder', '--force' => true]],
+                    ['name' => 'RetentionPrune:new-york-311-recent', 'command' => 'app:apply-data-retention', 'params' => ['--rule' => 'new-york-311-recent', '--batch' => 5000, '--force' => true]],
                     ['name' => 'NewYorkDataPointSeeder', 'command' => 'db:seed', 'params' => ['--class' => 'NewYorkDataPointSeeder', '--force' => true]],
                 ],
             ],
